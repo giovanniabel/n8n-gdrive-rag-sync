@@ -1,0 +1,12 @@
+# Environment Variables
+.env
+
+# MacOS
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+
+# n8n
+.n8n/

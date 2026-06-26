@@ -1,0 +1,1542 @@
+{
+  "name": "Google Drive to Pinecone RAG Sync Engine",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Split Out').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "fileData",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain",
+              "slidesToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        880,
+        304
+      ],
+      "id": "a38d4cc5-5d93-47e1-a395-776527b79d7b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "uFh8Z9CKp9umwFwq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        256
+      ],
+      "id": "40280f23-d198-4ac9-87e4-6a43f5fd28a7",
+      "name": "Extract from XLSX"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        80
+      ],
+      "id": "9ab0d039-db2b-4c76-87f2-9bdbbf56cd90",
+      "name": "Extract from PDF"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        656
+      ],
+      "id": "f131c4ab-71da-4c2b-bce6-7b93c3119eff",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "gdrive-rag",
+          "mode": "list",
+          "cachedResultName": "gdrive-rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        2128,
+        464
+      ],
+      "id": "022ac4d5-0a29-4ab2-bcdc-3366f90bab45",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "2zSQrYSfK48XU24w",
+          "name": "Pinecone account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        640
+      ],
+      "id": "09a3af9b-75e7-4c95-b292-119862e2df94",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qGYZnWf23VqGaoV4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -464,
+        496
+      ],
+      "id": "652a498c-6714-4eb1-9775-97ab48abf79b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "id",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "name, mimeType, modifiedTime",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        432,
+        304
+      ],
+      "id": "429b8aa6-d7ef-4e82-8229-540327a95a67",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "file_id",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "name, mimeType, modifiedTime,row_number",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        656,
+        592
+      ],
+      "id": "410ec32e-c26f-4ca8-b810-9ceeb6c76565",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        464
+      ],
+      "id": "d007c819-e0fa-4c97-a132-c25a7a09709e",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        256
+      ],
+      "id": "5f1d3903-294b-4705-b917-e8f8566b6279",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "fileData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        1728,
+        256
+      ],
+      "id": "e8b2d3e7-02e7-450f-acf5-1750bf113b7a",
+      "name": "Extract from File2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "file_id",
+              "field2": "id"
+            }
+          ]
+        },
+        "joinMode": "keepNonMatches",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -16,
+        496
+      ],
+      "id": "f883dd1f-ee31-453d-97f6-dee42365243b",
+      "name": "Merge : Find missing/overlap file",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5c2d91a4-5615-4ec0-99da-245d47d70aee",
+              "leftValue": "={{ $input.all().length === 1 && Object.keys($input.all()[0].json).length === 0 ? 0 : $input.all().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "fcea8006-cb70-4d5c-9abd-57a68618f7a0",
+              "leftValue": "={{ $json._source }}",
+              "rightValue": "input2",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        496
+      ],
+      "id": "5a8cd1f8-cfb1-4e47-b35c-f6682fa4ed79",
+      "name": "If : New/update file?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "77b30782-086f-4921-9c8a-de688beb777d",
+              "leftValue": "={{ $input.all().length === 1 && Object.keys($input.all()[0].json).length === 0 ? 0 : $input.all().length }}",
+              "rightValue": "=0",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "b373819c-e910-46ab-a3e6-55ea1c44c0f1",
+              "leftValue": "={{ $('Merge : Find missing/overlap file').item.json._source }}",
+              "rightValue": "=input1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        432,
+        592
+      ],
+      "id": "e890f2a6-47ef-465a-b17b-2b8345000db2",
+      "name": "If : Deleted from drive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gdrive-rag-al6q3ox.svc.aped-4627-b74a.pinecone.io/vectors/delete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key"
+            },
+            {
+              "name": "Content-Type ",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"file_id\": { \"$eq\": \"{{ $json.file_id }}\" }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        880,
+        496
+      ],
+      "id": "3988281b-3fe2-4b28-a9f8-b73bb45dad2b",
+      "name": "Delete file in VectorDB"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw",
+          "mode": "list",
+          "cachedResultName": "rag_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit#gid=0"
+        },
+        "startIndex": "={{ $('Get row(s) in log1').item.json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        688
+      ],
+      "id": "d0c1dfec-ee31-4e9a-bdd6-aa1e63571c8b",
+      "name": "Delete rows in log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UrqBUY6HPBaYZDje",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gdrive-rag-al6q3ox.svc.aped-4627-b74a.pinecone.io/vectors/delete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key"
+            },
+            {
+              "name": "Content-Type ",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"file_id\": { \"$eq\": \"{{ $json.id }}\" }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        304
+      ],
+      "id": "f41a97b2-b636-47f3-b50e-dc3c869098ac",
+      "name": "Delete file in VectorDB1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Split Out').item.json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "70073599-e92d-4d5e-b5a8-330ed5a453a9"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b7641afb-339a-4bfe-98ed-b550c2c212d1",
+                    "leftValue": "={{ $('Split Out').item.json.mimeType }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "XLSX"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a3639aac-7182-4922-ac50-13c76f56abb4",
+                    "leftValue": "={{ $('Split Out').item.json.mimeType }}",
+                    "rightValue": "application/vnd.google-apps.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Docs"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6771edb1-9223-4b2c-9b16-4da7f4f3b7c1",
+                    "leftValue": "={{ $('Split Out').item.json.mimeType }}",
+                    "rightValue": "application/vnd.google-apps.spreadsheet",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Sheet"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        272
+      ],
+      "id": "c21cb944-69cc-47a5-9897-2e6f9be3160e",
+      "name": "MimeTypes : What file type?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6afb08d2-a642-4ed7-b49e-069e31bd99e5",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "dcf085dd-2d5f-49af-a539-9621ed61bc98",
+              "name": "id",
+              "value": "={{ $('Split Out').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb14e8e-80fa-4ef0-9edf-3a092837fc74",
+              "name": "name",
+              "value": "={{ $('Split Out').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "856afb39-22b1-49c0-bb37-37c859e88c71",
+              "name": "modifiedTime",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            },
+            {
+              "id": "c0240255-6ed5-4db2-9822-fc2d4da91aef",
+              "name": "mimeType",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        80
+      ],
+      "id": "281c26fd-f28a-4301-9dc6-af18d9e40dc1",
+      "name": "Value mapping"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6afb08d2-a642-4ed7-b49e-069e31bd99e5",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "dcf085dd-2d5f-49af-a539-9621ed61bc98",
+              "name": "id",
+              "value": "={{ $('Split Out').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb14e8e-80fa-4ef0-9edf-3a092837fc74",
+              "name": "name",
+              "value": "={{ $('Split Out').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "856afb39-22b1-49c0-bb37-37c859e88c71",
+              "name": "modifiedTime",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            },
+            {
+              "id": "c0240255-6ed5-4db2-9822-fc2d4da91aef",
+              "name": "mimeType",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1888,
+        256
+      ],
+      "id": "eb25295b-d199-4188-8086-94e79db5f61b",
+      "name": "Value mapping1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6afb08d2-a642-4ed7-b49e-069e31bd99e5",
+              "name": "text",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "dcf085dd-2d5f-49af-a539-9621ed61bc98",
+              "name": "id",
+              "value": "={{ $('Split Out').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb14e8e-80fa-4ef0-9edf-3a092837fc74",
+              "name": "name",
+              "value": "={{ $('Split Out').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "856afb39-22b1-49c0-bb37-37c859e88c71",
+              "name": "modifiedTime",
+              "value": "={{ $('Split Out').item.json.modifiedTime }}",
+              "type": "string"
+            },
+            {
+              "id": "a5a8a596-9da4-449e-b036-14a3bfdabafb",
+              "name": "mimeType",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        656
+      ],
+      "id": "1a3bff06-5e68-44d4-ba6a-588408be6038",
+      "name": "Value mapping2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6afb08d2-a642-4ed7-b49e-069e31bd99e5",
+              "name": "text",
+              "value": "={{ $json.data }}",
+              "type": "string"
+            },
+            {
+              "id": "dcf085dd-2d5f-49af-a539-9621ed61bc98",
+              "name": "id",
+              "value": "={{ $('Split Out').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb14e8e-80fa-4ef0-9edf-3a092837fc74",
+              "name": "name",
+              "value": "={{ $('Split Out').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "856afb39-22b1-49c0-bb37-37c859e88c71",
+              "name": "modifiedTime",
+              "value": "={{ $('Split Out').item.json.modifiedTime }}",
+              "type": "string"
+            },
+            {
+              "id": "a5a8a596-9da4-449e-b036-14a3bfdabafb",
+              "name": "mimeType",
+              "value": "={{ $('Split Out').item.json.mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        464
+      ],
+      "id": "f6ccf9ee-a047-4225-926c-28b717e62909",
+      "name": "Value mapping3"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw",
+          "mode": "list",
+          "cachedResultName": "rag_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_id": "={{ $('Split Out').item.json.id }}",
+            "name": "={{ $('Split Out').item.json.name }}",
+            "modifiedTIme": "={{ $('Split Out').item.json.modifiedTime }}"
+          },
+          "matchingColumns": [
+            "file_id"
+          ],
+          "schema": [
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "modifiedTIme",
+              "displayName": "modifiedTIme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2080,
+        96
+      ],
+      "id": "4c40f6bb-2f2a-4cad-a272-d9c6a8f8aa26",
+      "name": "Update row in log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UrqBUY6HPBaYZDje",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw",
+          "mode": "list",
+          "cachedResultName": "rag_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2256,
+        48
+      ],
+      "id": "a781332b-d59a-4152-a328-a1a2a5c14233",
+      "name": "Get row(s) in log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UrqBUY6HPBaYZDje",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw",
+          "mode": "list",
+          "cachedResultName": "rag_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        400
+      ],
+      "id": "a873a6ed-9fa0-479d-afbf-54ec5966acdf",
+      "name": "Get row(s) in log1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UrqBUY6HPBaYZDje",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "14AXrWfJMuKtrzDeWwG86EHXGh3KXLbMT",
+            "mode": "list",
+            "cachedResultName": "belajar n8n",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/14AXrWfJMuKtrzDeWwG86EHXGh3KXLbMT"
+          }
+        },
+        "options": {
+          "fields": "={{ [\"id\",\"name\",\"mimeType\",\"modifiedTime\"] }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -240,
+        592
+      ],
+      "id": "d4f4acdc-9f00-4e19-88ba-3f3cbd9cfda4",
+      "name": "get files in gdrive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "uFh8Z9CKp9umwFwq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "14AXrWfJMuKtrzDeWwG86EHXGh3KXLbMT",
+            "mode": "list",
+            "cachedResultName": "belajar n8n",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/14AXrWfJMuKtrzDeWwG86EHXGh3KXLbMT"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2256,
+        224
+      ],
+      "id": "a5778af4-3af2-4b17-b16c-ef06d6fb018c",
+      "name": "get files in gdrive1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "uFh8Z9CKp9umwFwq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gdrive-rag-al6q3ox.svc.aped-4627-b74a.pinecone.io/vectors/delete",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key"
+            },
+            {
+              "name": "Content-Type ",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filter\": {\n    \"file_id\": { \"$eq\": \"{{ $json.file_id }}\" }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2608,
+        48
+      ],
+      "id": "09efed8a-b939-47ae-bb59-d1934a546ea1",
+      "name": "delete file in VectorDB"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw",
+          "mode": "list",
+          "cachedResultName": "rag_log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18toXypvo88zB0iPHfIh5V1P5AfglTqxg_YywI5qsITw/edit#gid=0"
+        },
+        "startIndex": "={{ $('Merge : Missing/Overlap files?').item.json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        224
+      ],
+      "id": "b0afaa12-437f-4e42-a795-d17a7b925b65",
+      "name": "Delete rows in log1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UrqBUY6HPBaYZDje",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $json.id }}"
+              },
+              {
+                "name": "name",
+                "value": "={{ $json.name }}"
+              },
+              {
+                "name": "modifiedTime",
+                "value": "={{ $json.modifiedTime }}"
+              },
+              {
+                "name": "mimeType",
+                "value": "={{ $json.mimeType }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        2272,
+        640
+      ],
+      "id": "621f06b3-fbcd-43f2-b8bf-1ec84eac46fd",
+      "name": "Default Data Loader + Chunking"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "file_id",
+              "field2": "id"
+            }
+          ]
+        },
+        "joinMode": "keepNonMatches",
+        "outputDataFrom": "input1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2432,
+        128
+      ],
+      "id": "8fc617e5-c2b5-4fc4-9dc0-c3281e1464a8",
+      "name": "Merge : Missing/Overlap files?"
+    },
+    {
+      "parameters": {
+        "content": "## File Checking",
+        "height": 496,
+        "width": 880
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        336
+      ],
+      "id": "04566c8e-ae12-40dd-98a0-492ae1974b52",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Sync VectorDB with current Gdrive files\n",
+        "height": 368,
+        "width": 688,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        464
+      ],
+      "id": "9238a60d-3f5c-48ec-b104-a2125d301515",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Data Transformation\n",
+        "height": 832,
+        "width": 752,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "e002e324-ffcc-46a7-bb64-e5fbbbe44bb6",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Ingestion to VectorDB\n",
+        "height": 432,
+        "width": 448,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        400
+      ],
+      "id": "ef83103e-e26b-4f4a-9b13-1cf4633aad78",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## Post-process Data Sync\n",
+        "height": 384,
+        "width": 752,
+        "color": "#0E2C34"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        0
+      ],
+      "id": "d3e4b7c8-9a84-4153-a9b2-50e454f0e5dc",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## Update VectorDB and Download",
+        "height": 240,
+        "width": 688,
+        "color": "#571060"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "0a4d8934-997e-40ac-a8cc-a8f1eb2f86e1",
+      "name": "Sticky Note5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "MimeTypes : What file type?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from PDF": {
+      "main": [
+        [
+          {
+            "node": "Value mapping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from XLSX": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Value mapping2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "get files in gdrive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Delete file in VectorDB1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Delete file in VectorDB",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete rows in log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Value mapping3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File2": {
+      "main": [
+        [
+          {
+            "node": "Value mapping1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge : Find missing/overlap file": {
+      "main": [
+        [
+          {
+            "node": "If : New/update file?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If : New/update file?": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If : Deleted from drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If : Deleted from drive": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Delete file in VectorDB1": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MimeTypes : What file type?": {
+      "main": [
+        [
+          {
+            "node": "Extract from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from XLSX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value mapping": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value mapping1": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value mapping2": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Value mapping3": {
+      "main": [
+        [
+          {
+            "node": "Update row in log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in log": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "get files in gdrive1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in log": {
+      "main": [
+        [
+          {
+            "node": "Merge : Missing/Overlap files?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in log1": {
+      "main": [
+        [
+          {
+            "node": "Merge : Find missing/overlap file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get files in gdrive": {
+      "main": [
+        [
+          {
+            "node": "Merge : Find missing/overlap file",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "get files in gdrive1": {
+      "main": [
+        [
+          {
+            "node": "Merge : Missing/Overlap files?",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Default Data Loader + Chunking": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge : Missing/Overlap files?": {
+      "main": [
+        [
+          {
+            "node": "delete file in VectorDB",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete rows in log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3885eb81-1860-4276-882a-3600552c5c90",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "54db74f2217262904c855271bc38aea53cc28498e1b87b9ac34a4df3a29f4730"
+  },
+  "id": "glkiGcjNHMUKbbgP",
+  "tags": []
+}
